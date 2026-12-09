@@ -13,6 +13,7 @@ const filtersFormElement = filtersContainerElement.querySelector('.img-filters__
 let currentFilter = FilterId.DEFAULT;
 let activeFilterButtonElement = filtersFormElement.querySelector('.img-filters__button--active');
 let defaultPictures = [];
+let filterCallback = null;
 
 const sortByComments = (pictureA, pictureB) => pictureB.comments.length - pictureA.comments.length;
 
@@ -30,25 +31,32 @@ const getFilteredPictures = () => {
   }
 };
 
+const onFiltersFormClick = (evt) => {
+  const filterButtonElement = evt.target.closest('.img-filters__button');
+  if (!filterButtonElement || (filterButtonElement.id === currentFilter && filterButtonElement.id !== FilterId.RANDOM)) {
+    return;
+  }
+
+  activeFilterButtonElement.classList.remove('img-filters__button--active');
+  filterButtonElement.classList.add('img-filters__button--active');
+  activeFilterButtonElement = filterButtonElement;
+
+  currentFilter = filterButtonElement.id;
+  if (filterCallback) {
+    filterCallback(getFilteredPictures());
+  }
+};
+
+filtersFormElement.addEventListener('click', onFiltersFormClick);
+
 const initFilters = (pictures, cb) => {
   defaultPictures = pictures.slice();
+  filterCallback = cb;
   filtersContainerElement.classList.remove('img-filters--inactive');
 
-  const onFiltersFormClick = (evt) => {
-    const filterButtonElement = evt.target.closest('.img-filters__button');
-    if (!filterButtonElement || (filterButtonElement.id === currentFilter && filterButtonElement.id !== FilterId.RANDOM)) {
-      return;
-    }
-
-    activeFilterButtonElement.classList.remove('img-filters__button--active');
-    filterButtonElement.classList.add('img-filters__button--active');
-    activeFilterButtonElement = filterButtonElement;
-
-    currentFilter = filterButtonElement.id;
-    cb(getFilteredPictures());
-  };
-
-  filtersFormElement.addEventListener('click', onFiltersFormClick);
+  if (currentFilter !== FilterId.DEFAULT) {
+    filterCallback(getFilteredPictures());
+  }
 };
 
 export { initFilters };
