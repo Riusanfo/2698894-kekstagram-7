@@ -1,4 +1,5 @@
 const RANDOM_PICTURES_COUNT = 10;
+const RANDOM_SORT_OFFSET = 0.5;
 
 const FilterId = {
   DEFAULT: 'filter-default',
@@ -6,15 +7,16 @@ const FilterId = {
   DISCUSSED: 'filter-discussed',
 };
 
-const filtersContainer = document.querySelector('.img-filters');
-const filtersForm = filtersContainer.querySelector('.img-filters__form');
+const filtersContainerElement = document.querySelector('.img-filters');
+const filtersFormElement = filtersContainerElement.querySelector('.img-filters__form');
 
 let currentFilter = FilterId.DEFAULT;
+let activeFilterButtonElement = filtersFormElement.querySelector('.img-filters__button--active');
 let defaultPictures = [];
 
 const sortByComments = (pictureA, pictureB) => pictureB.comments.length - pictureA.comments.length;
 
-const sortRandomly = () => Math.random() - 0.5;
+const sortRandomly = () => Math.random() - RANDOM_SORT_OFFSET;
 
 const getFilteredPictures = () => {
   switch (currentFilter) {
@@ -30,21 +32,23 @@ const getFilteredPictures = () => {
 
 const initFilters = (pictures, cb) => {
   defaultPictures = pictures.slice();
-  filtersContainer.classList.remove('img-filters--inactive');
+  filtersContainerElement.classList.remove('img-filters--inactive');
 
-  filtersForm.addEventListener('click', (evt) => {
-    const button = evt.target.closest('.img-filters__button');
-    if (!button || button.id === currentFilter) {
+  const onFiltersFormClick = (evt) => {
+    const filterButtonElement = evt.target.closest('.img-filters__button');
+    if (!filterButtonElement || (filterButtonElement.id === currentFilter && filterButtonElement.id !== FilterId.RANDOM)) {
       return;
     }
 
-    filtersForm.querySelector('.img-filters__button--active')
-      .classList.remove('img-filters__button--active');
-    button.classList.add('img-filters__button--active');
+    activeFilterButtonElement.classList.remove('img-filters__button--active');
+    filterButtonElement.classList.add('img-filters__button--active');
+    activeFilterButtonElement = filterButtonElement;
 
-    currentFilter = button.id;
+    currentFilter = filterButtonElement.id;
     cb(getFilteredPictures());
-  });
+  };
+
+  filtersFormElement.addEventListener('click', onFiltersFormClick);
 };
 
 export { initFilters };
